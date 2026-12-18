@@ -63,11 +63,9 @@ class SupertonicTTS:
         self.tts.save_audio(wav, out_path)
 
 
-def concat_audio(audio_dir: str):
+def concat_audio(audio_dir: str, metadata: dict):
     # Concat the audio files, or at least set up FFmpeg for it. Concatenating WAVs alone
     # does not work because the output can easily exceed 4GB (limit of `wave` std lib).
-    # TODO: auto-extract author and title, and add as metadata via ffmpeg:
-    #   -metadata title="Blah" -metadata artist="Blah"
     out_fname = os.path.join(audio_dir, "ffmpeg-list.txt")
     with open(out_fname, "w") as ofile:
         lang1_files = sorted(glob.glob(os.path.join(audio_dir, "*-lang1.wav")))
@@ -88,8 +86,13 @@ def concat_audio(audio_dir: str):
         "to regenerate the problematic chunks. Some will never be fixed, so 1-2 times "
         "is as good as it will get."
     )
+    meta_cli = ""
+    if metadata and metadata.get("title"):
+        meta_cli += ' -metadata title="' + metadata["title"] + '"'
+    if metadata and metadata.get("author"):
+        meta_cli += ' -metadata artist="' + metadata["author"] + '"'
     print("Finally, consider converting to mono MP3 like:")
-    print("\tffmpeg -f concat -i", out_fname, "-ac 1 -b:a 192k book.mp3")
+    print("\tffmpeg -f concat -i", out_fname, "-ac 1 -b:a 192k" + meta_cli, "book.mp3")
 
 
 def detect_language(text: str) -> str:
@@ -164,7 +167,7 @@ if __name__ == "__main__":
     print("Initializing TTS engine...")
     tts = SupertonicTTS(args.voice1, args.voice2)
     print("Chunking text...")
-    chunks = textload.chunk_project_gutenberg(text, 100)
+    chunks, metadata = textload.chunk_project_gutenberg(text, 100)
     print(len(chunks), "chunks")
 
     openai.api_key = args.api_key_translation if args.api_key_translation else "NONE"
@@ -277,4 +280,4 @@ if __name__ == "__main__":
                 writer.writerow(tracking_info[-1])
 
     statcheck.check_processed_csv(os.path.join(args.out_dir, "processed.csv"))
-    concat_audio(args.out_dir)
+    concat_audio(args.out_dir, metadata)

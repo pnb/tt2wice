@@ -35,10 +35,18 @@ def chunk_para(txt: str, maxchars: int = 100, minchars: int = 10) -> [str]:
     return [txt]
 
 
-def chunk_project_gutenberg(txt: str, maxchars: int = 100, minchars: int = 10) -> [str]:
+def chunk_project_gutenberg(
+    txt: str, maxchars: int = 100, minchars: int = 10
+) -> ([str], dict):
     start_i = re.search(r"\*\*\* START OF (THE|THIS) PROJECT GUTENBERG", txt).end()
     start_i = txt.index("\n", start_i) + 1
     end_i = re.search(r"\*\*\* END OF (THE|THIS) PROJECT GUTENBERG", txt).start()
+    title_i = txt.index("Title:", 0, start_i)
+    author_i = txt.index("Author:", 0, start_i)
+    metadata = {
+        "title": txt[title_i:start_i].split("\n")[0].replace("Title: ", "").strip(),
+        "author": txt[author_i:start_i].split("\n")[0].replace("Author: ", "").strip(),
+    }
     paragraphs = re.split(r"\n\n+", txt[start_i:end_i])
     chunks = [txt[: txt.index("\n")].strip().replace("\ufeff", "")]  # Title
     in_text = False
@@ -67,7 +75,7 @@ def chunk_project_gutenberg(txt: str, maxchars: int = 100, minchars: int = 10) -
             para = re.sub(r" *_ *", " ", para)  # Remove underscores (also confuses TTS)
             para = para.replace("§", "Section")  # Replace section symbol
             chunks.extend(chunk_para(para, maxchars))
-    return chunks
+    return chunks, metadata
 
 
 if __name__ == "__main__":
@@ -83,7 +91,7 @@ if __name__ == "__main__":
     print(chunk_para('"Zwarte rook!" hoorde hij mensen roepen', 30))  # Group !"
 
     with open("pg36.txt", "r") as infile:
-        pgchunks = chunk_project_gutenberg(infile.read(), 100)
+        pgchunks, pgmeta = chunk_project_gutenberg(infile.read(), 100)
     print(len(pgchunks), "PG chunks")
     minlen = min(len(c) for c in pgchunks)
     maxlen = max(len(c) for c in pgchunks)
@@ -95,3 +103,4 @@ if __name__ == "__main__":
     print(pgchunks[:10])
     print("...")
     print(pgchunks[-10:])
+    print("Metadata:", pgmeta)
