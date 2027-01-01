@@ -14,7 +14,7 @@ def chunk_para(txt: str, maxchars: int = 100, minchars: int = 10) -> [str]:
     ordered_regexes = [
         r"""[.!?]['"]*(?=[^.?!])""",
         r"([;—]+| – | -- |---|…)",
-        r",",
+        r',"?',
         r" (?=and )",  # Lookahead so "and" should end up in right chunk
         r"\s+",
     ]
@@ -91,7 +91,8 @@ if __name__ == "__main__":
     print(chunk_para("This one is too long with no punctuation at the end", 40))
     print(chunk_para("Short. A longer one here that should not split.", 40, 1))
     print(chunk_para('"Zwarte rook!" hoorde hij mensen roepen', 30))  # Group !"
-    print(chunk_para("Long sentence and with \"and\" that should split to right.", 45))
+    print(chunk_para('Long sentence and with "and" that should split to right.', 45))
+    print(chunk_para('Comma "inside a quote," should include quote', 40))
 
     with open("pg36.txt", "r") as infile:
         pgchunks, pgmeta = chunk_project_gutenberg(infile.read(), 100)
