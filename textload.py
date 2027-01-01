@@ -9,11 +9,13 @@ def chunk_para(txt: str, maxchars: int = 100, minchars: int = 10) -> [str]:
         return []  # Only punctuation (although doesn't account for other languages)
     if len(txt) <= maxchars:
         return [txt]
-    # Priority ordered regexes to split on, from most to least preferred
+    # Priority ordered regexes to split on, from most to least preferred. The match will
+    # be included on the left side of the split (e.g., "a, b" -> ["a," "b"]).
     ordered_regexes = [
         r"""[.!?]['"]*(?=[^.?!])""",
         r"([;—]+| – | -- |---|…)",
         r",",
+        r" (?=and )",  # Lookahead so "and" should end up in right chunk
         r"\s+",
     ]
     for rex in ordered_regexes:
@@ -89,6 +91,7 @@ if __name__ == "__main__":
     print(chunk_para("This one is too long with no punctuation at the end", 40))
     print(chunk_para("Short. A longer one here that should not split.", 40, 1))
     print(chunk_para('"Zwarte rook!" hoorde hij mensen roepen', 30))  # Group !"
+    print(chunk_para("Long sentence and with \"and\" that should split to right.", 45))
 
     with open("pg36.txt", "r") as infile:
         pgchunks, pgmeta = chunk_project_gutenberg(infile.read(), 100)
