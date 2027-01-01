@@ -143,21 +143,11 @@ if __name__ == "__main__":
         default="http://localhost:8090",
     )
     ap.add_argument("--api-key-translation", help="API key for translation LLM")
-    ap.add_argument(
-        "--concat-only",
-        action="store_true",
-        help="Skip the actual TTS part and create an output file from whatever has "
-        "been processed so far (for creating an incomplete audiobook and/or for "
-        "testing)",
-    )
     args = ap.parse_args()
     if args.voice1 not in VOICES or args.voice2 not in VOICES:
         ap.error(f"Invalid voice, must be one of {sorted(VOICES)}")
     if args.trans_lang not in LANG_NAMES:
         ap.error(f"Invalid --trans-lang, must be one of {sorted(LANG_NAMES)}")
-    if args.concat_only:
-        concat_audio(args.out_dir)
-        exit()
     with open(args.text_file, "r") as infile:
         text = infile.read()
     if "Project Gutenberg" not in text[:50]:
