@@ -48,7 +48,7 @@ Roughly in order of priority:
 - [x] Add support for specifying languages instead of hardcoded English/Dutch
 - [x] Track length of individual output chunks to check problems, e.g., when TTS produces a short output like "Nngggg" or "CSCHHHHHH" when it is supposed to actually say something
 - [x] Figure out what the actual required packages are (I think there were more)
-- [ ] Add title/author metadata to audio files
+- [x] Add title/author metadata to audio files
 - [ ] Add chapter break metadata to output
 - [ ] Translation could probably be improved with a better prompt that incorporates the context of the sentence/fragment
 - [ ] Add support for other text sources than Project Gutenberg (and auto-detect the format)
